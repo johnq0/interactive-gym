@@ -2,7 +2,88 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Exercise } from '../types'
 import { FormAnimation } from './FormAnimation'
-import { getExercisePose } from '../data/exercisePoses'
+import { getExercisePose, usesPlaceholderPose } from '../data/exercisePoses'
+import { PigMascot } from './PigMascot'
+import { getMachineInfo } from '../data/machineInfo'
+
+// ── Planet Fitness Section ─────────────────────────────────────────────────
+
+function PlanetFitnessSection({ exercise }: { exercise: Exercise }) {
+  const info = getMachineInfo(exercise.id)
+  const [imgError, setImgError] = useState(false)
+
+  useEffect(() => {
+    setImgError(false)
+  }, [exercise.id])
+
+  const available = exercise.hasPlanetFitness
+  const notAvailable = !available || exercise.id === 'hanging-knee-raise'
+
+  return (
+    <div className="px-5 pt-5">
+      {/* Status pill */}
+      <div className="flex items-center gap-2 mb-3">
+        <span
+          className={`w-2 h-2 rounded-full flex-shrink-0 ${notAvailable ? 'bg-danger' : 'bg-accent'}`}
+        />
+        <p
+          className={`text-2xs font-display font-bold uppercase tracking-[0.16em] ${
+            notAvailable ? 'text-danger' : 'text-accent'
+          }`}
+        >
+          {notAvailable ? 'Not Reliably at Planet Fitness' : 'Available at Planet Fitness'}
+        </p>
+      </div>
+
+      <div
+        className={`rounded-xl overflow-hidden border ${
+          notAvailable ? 'border-danger/20' : 'border-white/10'
+        }`}
+        style={{ background: notAvailable ? 'rgba(239,68,68,0.06)' : 'rgba(255,255,255,0.04)' }}
+      >
+        {/* Machine name */}
+        <div className="px-4 pt-4 pb-3">
+          <p className="text-2xs font-display uppercase tracking-[0.14em] text-secondary mb-1">
+            {notAvailable ? 'Substitute with' : 'Look for this machine'}
+          </p>
+          <p className="text-base font-display font-bold text-primary leading-snug">
+            {info?.machineName ?? (notAvailable ? 'Ab Crunch Machine (substitute)' : exercise.name)}
+          </p>
+          {info?.locationHint && (
+            <p className="text-xs text-secondary font-body mt-1.5 leading-relaxed">
+              {info.locationHint}
+            </p>
+          )}
+        </div>
+
+        {/* Machine photo */}
+        {info?.imageUrl && !imgError && (
+          <div className="w-full overflow-hidden" style={{ maxHeight: 220 }}>
+            <img
+              src={info.imageUrl}
+              alt={info.machineName}
+              className="w-full object-cover object-center"
+              style={{ maxHeight: 220 }}
+              onError={() => setImgError(true)}
+            />
+          </div>
+        )}
+
+        {/* No image fallback */}
+        {(!info?.imageUrl || imgError) && (
+          <div
+            className="mx-4 mb-4 rounded-lg flex items-center justify-center"
+            style={{ height: 80, background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.1)' }}
+          >
+            <p className="text-xs text-muted font-body">No photo available</p>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 
 interface InfoModalProps {
   exercise: Exercise | null
@@ -93,12 +174,20 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   {/* Content */}
                   <div className="flex justify-center items-center py-6 px-8 min-h-[180px]">
                     {poseTab === 'animation' ? (
-                      <div className="w-40 h-40">
+                      <div
+                        key={`form-${exercise.id}-${exercise.animationType}`}
+                        className="form-animation-wrap w-40 h-40"
+                      >
                         <FormAnimation type={exercise.animationType} />
                       </div>
                     ) : (
-                      <div className="w-44 h-44 flex items-center justify-center">
-                        {!poseError ? (
+                      <div
+                        key={`pose-${exercise.id}`}
+                        className="w-44 h-44 flex items-center justify-center"
+                      >
+                        {usesPlaceholderPose(exercise.id) ? (
+                          <PigMascot variant="idle" size={176} className="drop-shadow-lg" />
+                        ) : !poseError ? (
                           <img
                             src={getExercisePose(exercise.id)}
                             alt={`Pig demonstrating ${exercise.name}`}
@@ -114,7 +203,7 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                               </svg>
                             </div>
                             <p className="text-xs text-muted font-body leading-snug">
-                              Pose image coming soon.
+                              Pose image missing or failed to load.
                               <br />
                               Drop your file at<br />
                               <code className="text-2xs text-secondary bg-surface-3 px-1 py-0.5 rounded">
@@ -128,36 +217,8 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   </div>
                 </div>
 
-                {/* Planet Fitness badge */}
-                <div className="px-5 pt-5">
-                  <div
-                    className={`flex items-start gap-3 rounded-lg p-3.5 ${
-                      exercise.hasPlanetFitness
-                        ? 'bg-accent-dim border border-accent/20'
-                        : 'bg-danger/10 border border-danger/20'
-                    }`}
-                  >
-                    <div
-                      className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                        exercise.hasPlanetFitness ? 'bg-accent' : 'bg-danger'
-                      }`}
-                    />
-                    <div>
-                      <p
-                        className={`text-xs font-display font-semibold tracking-wide uppercase mb-1 ${
-                          exercise.hasPlanetFitness ? 'text-accent' : 'text-danger'
-                        }`}
-                      >
-                        {exercise.hasPlanetFitness
-                          ? 'Available at Planet Fitness'
-                          : 'Not at Planet Fitness'}
-                      </p>
-                      <p className="text-sm text-secondary leading-relaxed">
-                        {exercise.planetFitnessNote}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                {/* Planet Fitness machine finder */}
+                <PlanetFitnessSection exercise={exercise} />
 
                 {/* Instructions */}
                 <div className="px-5 pt-5 pb-4">

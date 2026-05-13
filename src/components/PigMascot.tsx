@@ -99,14 +99,25 @@ export function PigMascot({ variant = 'idle', size = 160, className = '' }: PigM
 
   // ── IDLE variant — chibi pig doing overhead barbell press, happy face ──
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 200 240"
+    <div
       className={className}
+      style={{
+        width: size,
+        height: size,
+        display: 'inline-block',
+        animation: 'pigFloat 3s ease-in-out infinite',
+      }}
       aria-hidden="true"
-      style={{ animation: 'pigFloat 3s ease-in-out infinite' }}
     >
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 200 240"
+        style={{
+          display: 'block',
+          animation: 'pigBreath 4s ease-in-out infinite',
+        }}
+      >
       {/* Ground shadow */}
       <ellipse cx="100" cy="237" rx="48" ry="7" fill={C.shadow} />
 
@@ -196,5 +207,6 @@ export function PigMascot({ variant = 'idle', size = 160, className = '' }: PigM
       {/* ── SWEAT DROP (effort detail, charming) ── */}
       <path d="M138 72 Q141 63 145 72 Q143 79 138 72Z" fill={C.sweat} opacity="0.85" />
     </svg>
+    </div>
   )
 }

@@ -31,8 +31,21 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  max-width: 480px;
-  margin: 0 auto;
+}
+
+/* Mobile: constrain width and center */
+@media (max-width: 767px) {
+  #root {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+/* Desktop: full width, sidebar layout handled in React */
+@media (min-width: 768px) {
+  body {
+    overflow: hidden;
+  }
 }
 
 /* Scrollbar */
@@ -69,6 +82,11 @@ input[type='number'] {
 }
 .pt-safe {
   padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Form demo SVG — transform-origin works reliably on animated groups */
+.form-animation-wrap svg g {
+  transform-box: fill-box;
 }
 
 /* Smooth transitions */

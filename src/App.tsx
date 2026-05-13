@@ -4,7 +4,7 @@ import type { AppView } from './types'
 import { HomeView } from './components/HomeView'
 import { WorkoutView } from './components/WorkoutView'
 import { ProgressView } from './components/ProgressView'
-import { Navigation } from './components/Navigation'
+import { Navigation, DesktopSidebar } from './components/Navigation'
 import { PRCelebration } from './components/PRCelebration'
 
 const VIEW_ORDER: Record<AppView, number> = { home: 0, train: 1, progress: 2 }
@@ -14,10 +14,7 @@ const slideVariants = {
     x: dir >= 0 ? '100%' : '-100%',
     opacity: 0,
   }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
+  center: { x: 0, opacity: 1 },
   exit: (dir: number) => ({
     x: dir >= 0 ? '-100%' : '100%',
     opacity: 0,
@@ -49,33 +46,45 @@ export default function App() {
   }
 
   return (
-    <div className="flex flex-col h-dvh h-screen bg-base overflow-hidden">
-      {/* View container */}
-      <div className="flex-1 min-h-0 relative overflow-hidden">
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
-          <motion.div
-            key={view}
-            className="absolute inset-0 flex flex-col"
-            custom={direction}
-            variants={slideVariants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
-          >
-            {view === 'home' && (
-              <HomeView onStartTraining={() => navigateTo('train')} />
-            )}
-            {view === 'train' && (
-              <WorkoutView onPR={handlePR} />
-            )}
-            {view === 'progress' && <ProgressView />}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+    /* ── Root: mobile = column stack, desktop = row with sidebar ── */
+    <div className="flex flex-col md:flex-row bg-base" style={{ height: '100dvh', minHeight: '100svh' }}>
 
-      {/* Bottom navigation */}
-      <Navigation activeView={view} onChange={navigateTo} />
+      {/* Desktop sidebar */}
+      <DesktopSidebar activeView={view} onChange={navigateTo} />
+
+      {/* Main content column */}
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+
+        {/* View area */}
+        <div className="flex-1 min-h-0 relative overflow-hidden">
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={view}
+              className="absolute inset-0 flex flex-col md:overflow-y-auto"
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}
+            >
+              {/* Desktop: centered content container */}
+              <div className="flex flex-col flex-1 min-h-0 md:max-w-3xl md:mx-auto md:w-full">
+                {view === 'home' && (
+                  <HomeView onStartTraining={() => navigateTo('train')} />
+                )}
+                {view === 'train' && (
+                  <WorkoutView onPR={handlePR} />
+                )}
+                {view === 'progress' && <ProgressView />}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* Mobile bottom nav */}
+        <Navigation activeView={view} onChange={navigateTo} />
+      </div>
 
       {/* PR Celebration overlay */}
       <PRCelebration

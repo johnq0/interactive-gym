@@ -35,3 +35,9 @@ export const EXERCISE_POSES: Record<string, string> = {
 export function getExercisePose(exerciseId: string): string {
   return EXERCISE_POSES[exerciseId] ?? PLACEHOLDER
 }
+
+/** True while this exercise still uses the shared placeholder image */
+export function usesPlaceholderPose(exerciseId: string): boolean {
+  const src = EXERCISE_POSES[exerciseId] ?? PLACEHOLDER
+  return src === PLACEHOLDER
+}

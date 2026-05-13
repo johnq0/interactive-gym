@@ -24,25 +24,25 @@ export function DaySelector({ selected, onChange }: DaySelectorProps) {
             onClick={() => onChange(type)}
             className={`flex-1 relative rounded-xl py-3 px-2 text-left transition-all overflow-hidden ${
               isActive
-                ? 'bg-accent-dim border border-accent/30'
+                ? 'bg-accent border border-accent'
                 : 'bg-surface border border-border active:bg-surface-2'
             }`}
           >
             {isActive && (
               <motion.div
                 layoutId="day-indicator"
-                className="absolute inset-0 rounded-xl bg-accent/5"
+                className="absolute inset-0 rounded-xl"
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               />
             )}
             <span
               className={`relative block text-base font-display font-bold leading-none mb-0.5 ${
-                isActive ? 'text-accent' : 'text-primary'
+                isActive ? 'text-white' : 'text-primary'
               }`}
             >
               {label}
             </span>
-            <span className="relative block text-2xs font-body text-muted">{sub}</span>
+            <span className={`relative block text-2xs font-body ${isActive ? 'text-white/70' : 'text-muted'}`}>{sub}</span>
           </button>
         )
       })}
