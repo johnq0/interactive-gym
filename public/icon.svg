@@ -1,26 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#0C0C0C" rx="80"/>
   <!-- Left ear -->
-  <ellipse cx="158" cy="150" rx="54" ry="62" fill="#FFD4BE"/>
-  <ellipse cx="158" cy="156" rx="32" ry="40" fill="#FFB4A0"/>
+  <ellipse cx="158" cy="150" rx="54" ry="62" fill="#FFD4C2"/>
+  <ellipse cx="158" cy="156" rx="32" ry="40" fill="#FFBAA8"/>
   <!-- Right ear -->
-  <ellipse cx="354" cy="150" rx="54" ry="62" fill="#FFD4BE"/>
-  <ellipse cx="354" cy="156" rx="32" ry="40" fill="#FFB4A0"/>
+  <ellipse cx="354" cy="150" rx="54" ry="62" fill="#FFD4C2"/>
+  <ellipse cx="354" cy="156" rx="32" ry="40" fill="#FFBAA8"/>
   <!-- Head -->
-  <ellipse cx="256" cy="248" rx="148" ry="130" fill="#FFE4D2"/>
+  <ellipse cx="256" cy="248" rx="148" ry="130" fill="#FFD4C2"/>
   <!-- Eyes -->
-  <circle cx="196" cy="216" r="22" fill="#1A1A1A"/>
-  <circle cx="316" cy="216" r="22" fill="#1A1A1A"/>
-  <circle cx="205" cy="207" r="8" fill="white"/>
-  <circle cx="325" cy="207" r="8" fill="white"/>
+  <circle cx="196" cy="216" r="24" fill="white"/>
+  <circle cx="316" cy="216" r="24" fill="white"/>
+  <circle cx="202" cy="220" r="14" fill="#1A0A06"/>
+  <circle cx="322" cy="220" r="14" fill="#1A0A06"/>
+  <circle cx="208" cy="210" r="6" fill="white"/>
+  <circle cx="328" cy="210" r="6" fill="white"/>
   <!-- Cheeks -->
-  <ellipse cx="154" cy="266" rx="38" ry="26" fill="rgba(255,150,120,0.32)"/>
-  <ellipse cx="358" cy="266" rx="38" ry="26" fill="rgba(255,150,120,0.32)"/>
+  <ellipse cx="154" cy="270" rx="38" ry="26" fill="rgba(240,80,80,0.28)"/>
+  <ellipse cx="358" cy="270" rx="38" ry="26" fill="rgba(240,80,80,0.28)"/>
   <!-- Snout -->
-  <ellipse cx="256" cy="296" rx="72" ry="56" fill="#FFBFA8"/>
+  <ellipse cx="256" cy="296" rx="72" ry="56" fill="#FFBAA8"/>
   <!-- Nostrils -->
-  <ellipse cx="228" cy="300" rx="19" ry="15" fill="#E8907A"/>
-  <ellipse cx="284" cy="300" rx="19" ry="15" fill="#E8907A"/>
-  <!-- Accent dot on forehead -->
-  <circle cx="256" cy="162" r="12" fill="#C8FF00" opacity="0.9"/>
+  <ellipse cx="228" cy="302" rx="19" ry="15" fill="#E8907A"/>
+  <ellipse cx="284" cy="302" rx="19" ry="15" fill="#E8907A"/>
+  <!-- Smile -->
+  <path d="M196 330 Q256 368 316 330" stroke="#C05030" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- Hot pink accent dot on forehead -->
+  <circle cx="256" cy="156" r="14" fill="#FF2D78" opacity="0.9"/>
 </svg>

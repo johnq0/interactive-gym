@@ -4,8 +4,8 @@ interface FormAnimationProps {
   type: AnimationType
 }
 
-const STROKE = '#C8FF00'
-const STROKE_DIM = 'rgba(200,255,0,0.3)'
+const STROKE = '#FF2D78'
+const STROKE_DIM = 'rgba(255,45,120,0.3)'
 const DUR = '2s'
 
 export function FormAnimation({ type }: FormAnimationProps) {

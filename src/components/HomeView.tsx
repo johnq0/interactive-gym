@@ -8,10 +8,10 @@ interface HomeViewProps {
 
 const GREETINGS = [
   'Ready to move?',
-  "Time to work.",
+  'Time to work.',
   "Let's get after it.",
-  "The bar is waiting.",
-  "No excuses today.",
+  'The bar is waiting.',
+  'No excuses today.',
 ]
 
 function getTodayGreeting() {
@@ -36,38 +36,71 @@ function getSuggestedSplit() {
   return SPLIT_CYCLE[dayOfYear % SPLIT_CYCLE.length]
 }
 
+function formatTime(d: Date) {
+  let hours = d.getHours()
+  const minutes = d.getMinutes()
+  const ampm = hours >= 12 ? 'PM' : 'AM'
+  hours = hours % 12 || 12
+  return `${hours}:${String(minutes).padStart(2, '0')} ${ampm}`
+}
+
 export function HomeView({ onStartTraining }: HomeViewProps) {
   const [greetingVisible, setGreetingVisible] = useState(false)
+  const [now, setNow] = useState(() => new Date())
 
-  const now = new Date()
-  const dateStr = `${DAYS_OF_WEEK[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
-  const suggestedSplit = getSuggestedSplit()
+  // Tick every second
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
 
   useEffect(() => {
     const t = setTimeout(() => setGreetingVisible(true), 600)
     return () => clearTimeout(t)
   }, [])
 
+  const dateStr = `${DAYS_OF_WEEK[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
+  const suggestedSplit = getSuggestedSplit()
+
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
-      {/* Top bar */}
+      {/* ── Top bar ── */}
       <div className="px-5 pt-5 pb-2 flex-shrink-0">
-        <p className="text-2xs font-display tracking-[0.18em] uppercase text-secondary">{dateStr}</p>
-        <h1 className="text-3xl font-display font-bold text-primary mt-0.5 leading-tight">Home</h1>
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-2xs font-display tracking-[0.18em] uppercase text-secondary">
+              {dateStr}
+            </p>
+            <h1 className="text-3xl font-display font-bold text-primary mt-0.5 leading-tight">
+              Home
+            </h1>
+          </div>
+
+          {/* Live clock */}
+          <div className="mt-1 text-right">
+            <p className="text-2xl font-display font-bold text-primary tabular-nums leading-none">
+              {formatTime(now)}
+            </p>
+            <p className="text-2xs font-display uppercase tracking-[0.14em] text-muted mt-0.5">
+              Local Time
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Scrollable content */}
+      {/* ── Scrollable content ── */}
       <div className="flex-1 overflow-y-auto px-5 pb-safe">
-        {/* ── Hero section ── */}
-        <div className="mt-4 mb-6 flex flex-col items-center">
+        {/* Hero section */}
+        <div className="mt-3 mb-5 flex flex-col items-center">
           {/* Pig mascot */}
           <div className="relative">
-            <PigMascot variant="idle" size={180} />
+            <PigMascot variant="idle" size={176} />
             {/* Subtle glow behind pig */}
             <div
               className="absolute inset-0 rounded-full pointer-events-none"
               style={{
-                background: 'radial-gradient(ellipse at center, rgba(200,255,0,0.07) 0%, transparent 70%)',
+                background:
+                  'radial-gradient(ellipse at center, rgba(255,45,120,0.09) 0%, transparent 70%)',
               }}
             />
           </div>
@@ -101,22 +134,16 @@ export function HomeView({ onStartTraining }: HomeViewProps) {
           <div className="h-1 bg-accent w-full" />
 
           <div className="px-5 pt-5 pb-6">
-            {/* Label */}
             <p className="text-2xs font-display font-semibold tracking-[0.18em] uppercase text-secondary mb-2">
               Current Program
             </p>
 
-            {/* Program name */}
             <h2 className="text-4xl font-display font-extrabold text-primary leading-none tracking-tight mb-1">
-              ROCK
-              <br />
-              CLIMBING
+              FINGER
             </h2>
 
-            {/* Divider */}
             <div className="w-8 h-0.5 bg-accent my-4" />
 
-            {/* Today's suggested workout */}
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-2xs text-muted font-display uppercase tracking-wide mb-0.5">
@@ -134,7 +161,7 @@ export function HomeView({ onStartTraining }: HomeViewProps) {
                   height="18"
                   viewBox="0 0 18 18"
                   fill="none"
-                  stroke="#0C0C0C"
+                  stroke="white"
                   strokeWidth="2.2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -146,7 +173,7 @@ export function HomeView({ onStartTraining }: HomeViewProps) {
           </div>
         </motion.button>
 
-        {/* ── Quick stats row (placeholder slots) ── */}
+        {/* ── Quick stats row ── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -158,7 +185,9 @@ export function HomeView({ onStartTraining }: HomeViewProps) {
             <p className="text-base font-display font-bold text-primary">Pull · Legs · Push</p>
           </div>
           <div className="bg-surface border border-border rounded-xl px-4 py-4">
-            <p className="text-2xs font-display uppercase tracking-wide text-muted mb-1">Frequency</p>
+            <p className="text-2xs font-display uppercase tracking-wide text-muted mb-1">
+              Frequency
+            </p>
             <p className="text-base font-display font-bold text-primary">5-Day Cycle</p>
           </div>
         </motion.div>

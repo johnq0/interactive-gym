@@ -13,8 +13,8 @@ export default {
         primary: '#F0F0F0',
         secondary: '#808080',
         muted: '#444444',
-        accent: '#C8FF00',
-        'accent-dim': 'rgba(200,255,0,0.12)',
+        accent: '#FF2D78',
+        'accent-dim': 'rgba(255,45,120,0.12)',
         danger: '#FF4D4D',
       },
       fontFamily: {

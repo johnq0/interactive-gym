@@ -114,8 +114,8 @@ export function ProgressChart({ data, metric }: ProgressChartProps) {
           <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
             <defs>
               <linearGradient id="accentGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#C8FF00" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#C8FF00" stopOpacity={0} />
+                <stop offset="0%" stopColor="#FF2D78" stopOpacity={0.3} />
+                <stop offset="100%" stopColor="#FF2D78" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" />
@@ -139,11 +139,11 @@ export function ProgressChart({ data, metric }: ProgressChartProps) {
             <Area
               type="monotone"
               dataKey="value"
-              stroke="#C8FF00"
+              stroke="#FF2D78"
               strokeWidth={2}
               fill="url(#accentGrad)"
-              dot={{ fill: '#C8FF00', r: 3, strokeWidth: 0 }}
-              activeDot={{ fill: '#C8FF00', r: 5, strokeWidth: 0 }}
+              dot={{ fill: '#FF2D78', r: 3, strokeWidth: 0 }}
+              activeDot={{ fill: '#FF2D78', r: 5, strokeWidth: 0 }}
             />
             {/* PR markers */}
             {prPoints.map((p, i) => (
@@ -152,7 +152,7 @@ export function ProgressChart({ data, metric }: ProgressChartProps) {
                 x={p.date}
                 y={p.value}
                 r={6}
-                fill="#C8FF00"
+                fill="#FF2D78"
                 stroke="#0C0C0C"
                 strokeWidth={2}
               />

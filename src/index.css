@@ -53,14 +53,14 @@ input[type='number'] {
 
 /* Focus ring */
 :focus-visible {
-  outline: 2px solid #C8FF00;
+  outline: 2px solid #FF2D78;
   outline-offset: 2px;
   border-radius: 4px;
 }
 
 /* Custom selection */
 ::selection {
-  background: rgba(200, 255, 0, 0.25);
+  background: rgba(255, 45, 120, 0.25);
 }
 
 /* Safe area padding util */
@@ -88,7 +88,7 @@ input[type='number'] {
 
 /* Gradient text */
 .text-gradient {
-  background: linear-gradient(135deg, #C8FF00 0%, #80FF00 100%);
+  background: linear-gradient(135deg, #FF2D78 0%, #FF80AB 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -96,8 +96,8 @@ input[type='number'] {
 
 /* PR badge pulse */
 @keyframes prPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(200,255,0,0.4); }
-  50% { box-shadow: 0 0 0 6px rgba(200,255,0,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,45,120,0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(255,45,120,0); }
 }
 .pr-pulse {
   animation: prPulse 2s ease-in-out infinite;
