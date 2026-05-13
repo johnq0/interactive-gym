@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+html {
+  background: #0C0C0C;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #0C0C0C;
+  color: #F0F0F0;
+  min-height: 100dvh;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100dvh;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Number inputs — hide spinners */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid #C8FF00;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Custom selection */
+::selection {
+  background: rgba(200, 255, 0, 0.25);
+}
+
+/* Safe area padding util */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+/* Smooth transitions */
+.transition-height {
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.25s ease;
+}
+
+/* Recharts custom overrides */
+.recharts-cartesian-grid-horizontal line,
+.recharts-cartesian-grid-vertical line {
+  stroke: rgba(255,255,255,0.06) !important;
+}
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, #C8FF00 0%, #80FF00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* PR badge pulse */
+@keyframes prPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200,255,0,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(200,255,0,0); }
+}
+.pr-pulse {
+  animation: prPulse 2s ease-in-out infinite;
+}
+
+/* ── Pig mascot animations ── */
+@keyframes pigFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes pigBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes pigCelebrate {
+  0%   { transform: translateY(0) rotate(0deg) scale(1); }
+  20%  { transform: translateY(-22px) rotate(-4deg) scale(1.06); }
+  40%  { transform: translateY(-10px) rotate(3deg) scale(1.03); }
+  60%  { transform: translateY(-18px) rotate(-3deg) scale(1.05); }
+  80%  { transform: translateY(-6px) rotate(2deg) scale(1.02); }
+  100% { transform: translateY(0) rotate(0deg) scale(1); }
+}
+
+/* SVG animation keyframes */
+@keyframes pullUpBody {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-18px); }
+}
+@keyframes latPullBar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(16px); }
+}
+@keyframes rowArms {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.6); }
+}
+@keyframes curlArm {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-75deg); }
+}
+@keyframes wristFlick {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(30deg); }
+}
+@keyframes legPressLegs {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-35deg); }
+}
+@keyframes legExtendKnee {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(40deg); }
+}
+@keyframes calfHeelRise {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes abCrunchTorso {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-25deg); }
+}
+@keyframes hangingKneeLift {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-80deg); }
+}
+@keyframes pressBench {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+@keyframes shoulderPressArms {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes dipBody {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(14px); }
+}
+@keyframes lateralRaiseArms {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(60deg); }
+}
+@keyframes tricepPushForearm {
+  0%, 100% { transform: rotate(-60deg); }
+  50% { transform: rotate(10deg); }
+}
+@keyframes facePullRope {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.55); }
+}

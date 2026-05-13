@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="transparent"/>
+  <!-- Standing pig doing a generic workout stance -->
+  <!-- Left ear -->
+  <ellipse cx="76" cy="42" rx="18" ry="20" fill="#FFD4BE"/>
+  <ellipse cx="76" cy="44" rx="11" ry="13" fill="#FFB4A0"/>
+  <!-- Right ear -->
+  <ellipse cx="124" cy="42" rx="18" ry="20" fill="#FFD4BE"/>
+  <ellipse cx="124" cy="44" rx="11" ry="13" fill="#FFB4A0"/>
+  <!-- Head -->
+  <ellipse cx="100" cy="70" rx="36" ry="32" fill="#FFE4D2"/>
+  <!-- Eyes -->
+  <circle cx="87" cy="63" r="5.5" fill="#1A1A1A"/>
+  <circle cx="113" cy="63" r="5.5" fill="#1A1A1A"/>
+  <circle cx="89" cy="61" r="2" fill="white"/>
+  <circle cx="115" cy="61" r="2" fill="white"/>
+  <!-- Cheeks -->
+  <ellipse cx="77" cy="73" rx="9" ry="6" fill="rgba(255,150,120,0.35)"/>
+  <ellipse cx="123" cy="73" rx="9" ry="6" fill="rgba(255,150,120,0.35)"/>
+  <!-- Snout -->
+  <ellipse cx="100" cy="82" rx="18" ry="14" fill="#FFBFA8"/>
+  <ellipse cx="93" cy="83" rx="5" ry="4" fill="#E8907A"/>
+  <ellipse cx="107" cy="83" rx="5" ry="4" fill="#E8907A"/>
+  <!-- Body -->
+  <ellipse cx="100" cy="133" rx="30" ry="26" fill="#FFE4D2"/>
+  <!-- Left arm raised (holding dumbbell) -->
+  <ellipse cx="62" cy="118" rx="10" ry="7" fill="#FFE4D2" transform="rotate(-40 62 118)"/>
+  <rect x="48" y="105" width="20" height="5" rx="2.5" fill="#C8FF00"/>
+  <rect x="44" y="102" width="7" height="11" rx="3" fill="#C8FF00"/>
+  <rect x="69" y="102" width="7" height="11" rx="3" fill="#C8FF00"/>
+  <!-- Right arm at side -->
+  <ellipse cx="138" cy="122" rx="10" ry="7" fill="#FFE4D2" transform="rotate(15 138 122)"/>
+  <!-- Legs -->
+  <ellipse cx="87" cy="164" rx="12" ry="8" fill="#FFE4D2"/>
+  <ellipse cx="113" cy="164" rx="12" ry="8" fill="#FFE4D2"/>
+  <!-- Tail -->
+  <path d="M128 125 Q140 115 136 105" stroke="#FFBFA8" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Accent dot -->
+  <circle cx="100" cy="48" r="5" fill="#C8FF00" opacity="0.8"/>
+</svg>
