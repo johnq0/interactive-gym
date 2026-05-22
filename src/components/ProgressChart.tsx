@@ -74,6 +74,7 @@ export function ProgressChart({ data, metric }: ProgressChartProps) {
 
   const chartData = data.map((p) => ({ ...p, value: getValue(p) }))
   const prPoints = chartData.filter((p) => p.isPR)
+  const latestPoint = chartData.length > 0 ? chartData[chartData.length - 1] : null
 
   const allValues = chartData.map((d) => d.value)
   const minVal = Math.min(...allValues)
@@ -142,8 +143,21 @@ export function ProgressChart({ data, metric }: ProgressChartProps) {
               stroke="#FF2D78"
               strokeWidth={2}
               fill="url(#accentGrad)"
-              dot={{ fill: '#FF2D78', r: 3, strokeWidth: 0 }}
-              activeDot={{ fill: '#FF2D78', r: 5, strokeWidth: 0 }}
+              dot={(props) => {
+                const { cx, cy, payload } = props
+                const isLatest = latestPoint && payload.date === latestPoint.date
+                return (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isLatest ? 5 : 3}
+                    fill={isLatest ? '#FFFFFF' : '#FF2D78'}
+                    stroke={isLatest ? '#FF2D78' : 'none'}
+                    strokeWidth={isLatest ? 2 : 0}
+                  />
+                )
+              }}
+              activeDot={{ fill: '#FF2D78', r: 6, strokeWidth: 0 }}
             />
             {/* PR markers */}
             {prPoints.map((p, i) => (

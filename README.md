@@ -1,4 +1,4 @@
-# LIFT — Workout Tracker
+# PORK — Workout Tracker
 
 A mobile-first workout tracker for a 5-day Pull / Legs / Push split. Dark mode, clean UI, real-time Supabase persistence.
 

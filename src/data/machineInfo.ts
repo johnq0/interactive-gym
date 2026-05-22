@@ -95,6 +95,33 @@ export const MACHINE_INFO: Record<string, MachineInfo> = {
     locationHint: 'Cable section — set pulley to highest position, rope or straight bar',
     imageUrl: '/machines/cable-machine.jpg',
   },
+  'ab-crunch-pull': {
+    machineName: 'Ab Crunch Machine or Stretching Mat',
+    locationHint: 'Core section — use the machine with resistance or the mat for bodyweight',
+    imageUrl: '/machines/ab-machine.jpg',
+  },
+  'ab-crunch-legs': {
+    machineName: 'Ab Crunch Machine or Stretching Mat',
+    locationHint: 'Core section — use the machine with resistance or the mat for bodyweight',
+    imageUrl: '/machines/ab-machine.jpg',
+  },
+  'ab-crunch-push': {
+    machineName: 'Ab Crunch Machine or Stretching Mat',
+    locationHint: 'Core section — use the machine with resistance or the mat for bodyweight',
+    imageUrl: '/machines/ab-machine.jpg',
+  },
+  'ab-crunch-end': {
+    machineName: 'Ab Crunch Machine or Stretching Mat',
+    locationHint: 'Core section — use the machine with resistance or the mat for bodyweight',
+    imageUrl: '/machines/ab-machine.jpg',
+  },
+}
+
+/** Filename hint for empty machine photo state */
+export function getMachineImageFilename(exerciseId: string): string | null {
+  const url = MACHINE_INFO[exerciseId]?.imageUrl
+  if (!url) return null
+  return url.split('/').pop() ?? null
 }
 
 export function getMachineInfo(exerciseId: string): MachineInfo | null {

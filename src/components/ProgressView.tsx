@@ -1,6 +1,8 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAllLogs } from '../hooks/useAllLogs'
+import { useSessionSets } from '../hooks/useSessionSets'
+import { ProgressExercisesPanel } from './ProgressExercisesPanel'
 import type { WorkoutType } from '../types'
 import type { SessionSummary } from '../hooks/useAllLogs'
 
@@ -249,6 +251,7 @@ function SessionDetail({ summary }: { summary: SessionSummary }) {
   const cfg = WORKOUT_CONFIG[summary.workoutType]
   const dateObj = new Date(summary.date + 'T12:00:00')
   const label = dateObj.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+  const { setsByExercise, loading } = useSessionSets(summary.date)
 
   return (
     <motion.div
@@ -265,7 +268,7 @@ function SessionDetail({ summary }: { summary: SessionSummary }) {
           {cfg.label}
         </span>
       </div>
-      <div className="flex gap-4 mb-2">
+      <div className="flex gap-4 mb-3">
         <div>
           <p className="text-[10px] text-white/40">Sets</p>
           <p className="text-sm font-display font-bold text-white">{summary.setCount}</p>
@@ -277,16 +280,21 @@ function SessionDetail({ summary }: { summary: SessionSummary }) {
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1">
-        {summary.exercises.slice(0, 6).map((ex) => (
-          <span key={ex} className="text-[10px] font-body text-white/60 bg-white/10 rounded-full px-2 py-0.5">
-            {ex}
-          </span>
-        ))}
-        {summary.exercises.length > 6 && (
-          <span className="text-[10px] font-body text-white/40">+{summary.exercises.length - 6} more</span>
-        )}
-      </div>
+
+      {loading ? (
+        <p className="text-[10px] text-white/50">Loading sets…</p>
+      ) : (
+        <div className="space-y-2 max-h-40 overflow-y-auto">
+          {Array.from(setsByExercise.entries()).map(([name, sets]) => (
+            <div key={name} className="rounded-lg px-2 py-1.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
+              <p className="text-[10px] font-display font-semibold text-white/90 truncate">{name}</p>
+              <p className="text-[10px] font-body text-white/55 mt-0.5">
+                {sets.map((s) => (s.weight != null ? `${s.weight}×${s.reps}` : `${s.reps} reps`)).join(' · ')}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </motion.div>
   )
 }
@@ -489,12 +497,12 @@ function WorkoutCard({
 
 export function ProgressView() {
   const now = new Date()
+  const [viewTab, setViewTab] = useState<'sessions' | 'exercises'>('sessions')
   const [calMonth, setCalMonth] = useState({ year: now.getFullYear(), month: now.getMonth() })
   const [expanded, setExpanded] = useState<WorkoutType | null>(null)
 
   const { datesWithLogs, sessionSummaries, loading } = useAllLogs(calMonth.year, calMonth.month)
 
-  // Build a map of date → session summary for quick lookup
   const sessionsByDate = new Map<string, SessionSummary>(sessionSummaries.map((s) => [s.date, s]))
 
   const handleToggle = useCallback((type: WorkoutType) => {
@@ -517,39 +525,58 @@ export function ProgressView() {
 
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
-      {/* Header */}
       <div className="px-5 pt-5 pb-3 flex-shrink-0">
         <p className="text-2xs font-display tracking-[0.18em] uppercase text-secondary">
           {MONTHS_FULL[now.getMonth()]} {now.getFullYear()}
         </p>
         <h1 className="text-3xl font-display font-bold text-primary mt-0.5 leading-tight">Progress</h1>
-        {loading && (
+        {loading && viewTab === 'sessions' && (
           <p className="text-2xs text-muted mt-1">Loading logs…</p>
         )}
+
+        <div className="flex rounded-lg bg-surface-3 p-0.5 mt-4">
+          {(['sessions', 'exercises'] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setViewTab(tab)}
+              className={`flex-1 py-2 rounded-md text-xs font-display font-semibold tracking-wide uppercase transition-colors ${
+                viewTab === tab
+                  ? 'bg-surface-2 text-primary shadow-sm'
+                  : 'text-muted hover:text-secondary'
+              }`}
+            >
+              {tab === 'sessions' ? 'Sessions' : 'Exercises'}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Stacked expandable cards */}
-      <div
-        className="flex-1 min-h-0 flex flex-col gap-2 px-4 pb-4"
-        style={{ overflowY: expanded ? 'hidden' : 'visible' }}
-      >
-        {WORKOUT_TYPES.map((type) => (
-          <WorkoutCard
-            key={type}
-            type={type}
-            isExpanded={expanded === type}
-            isHidden={expanded !== null && expanded !== type}
-            onToggle={() => handleToggle(type)}
-            datesWithLogs={datesWithLogs}
-            sessionsByDate={sessionsByDate}
-            calMonth={calMonth}
-            onCalPrev={handleCalPrev}
-            onCalNext={handleCalNext}
-          />
-        ))}
+      {viewTab === 'exercises' ? (
+        <ProgressExercisesPanel />
+      ) : (
+        <div
+          className="flex-1 min-h-0 flex flex-col gap-2 px-4 pb-4"
+          style={{ overflowY: expanded ? 'hidden' : 'visible' }}
+        >
+          {WORKOUT_TYPES.map((type) => (
+            <WorkoutCard
+              key={type}
+              type={type}
+              isExpanded={expanded === type}
+              isHidden={expanded !== null && expanded !== type}
+              onToggle={() => handleToggle(type)}
+              datesWithLogs={datesWithLogs}
+              sessionsByDate={sessionsByDate}
+              calMonth={calMonth}
+              onCalPrev={handleCalPrev}
+              onCalNext={handleCalNext}
+            />
+          ))}
 
-        <div className="pb-safe h-2 flex-shrink-0" />
-      </div>
+          <div className="pb-safe h-2 flex-shrink-0" />
+        </div>
+      )}
     </div>
   )
 }

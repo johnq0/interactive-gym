@@ -55,8 +55,8 @@ export function useWorkoutLogs(workoutType: WorkoutType) {
 
       if (error || !data) {
         setTodaySets((prev) => prev.filter((s) => s.id !== optimisticId))
-        console.error('Error saving set:', error)
-        return null
+        const msg = error?.message ?? 'Could not save set. Check your connection and Supabase keys.'
+        return { error: msg }
       }
 
       setTodaySets((prev) =>

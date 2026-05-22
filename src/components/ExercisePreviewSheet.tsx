@@ -29,14 +29,15 @@ export function ExercisePreviewSheet({ workoutType, visible, onClose }: Exercise
             transition={{ duration: 0.2 }}
             onClick={onClose}
           />
-          <motion.div
-            className="fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto md:max-w-lg md:left-1/2 md:-translate-x-1/2"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          >
-            <div className="bg-surface rounded-t-2xl overflow-hidden max-h-[80dvh] flex flex-col">
+          <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none md:pl-56">
+            <motion.div
+              className="w-full max-w-[480px] md:max-w-lg pointer-events-auto"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            >
+              <div className="bg-surface rounded-t-2xl overflow-hidden max-h-[80dvh] flex flex-col">
               <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
                 <div className="w-10 h-1 rounded-full bg-surface-3" />
               </div>
@@ -75,7 +76,8 @@ export function ExercisePreviewSheet({ workoutType, visible, onClose }: Exercise
                 <div className="pb-safe" />
               </div>
             </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

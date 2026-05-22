@@ -1,15 +1,17 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import type { Exercise, SetInput, WorkoutType } from '../types'
 import { WORKOUT_EXERCISES } from '../data/exercises'
 import { useWorkoutLogs } from '../hooks/useWorkoutLogs'
+import { useWorkoutLastSessions } from '../hooks/useLastSession'
+import { countWorkoutDeltas } from '../lib/sessionCompare'
 import { DaySelector } from './DaySelector'
 import { ExerciseCard } from './ExerciseCard'
 import { InfoModal } from './InfoModal'
+import { Toast } from './Toast'
 
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// 5-day split cycle: Pull, Legs, Push, Pull, Legs
 const SPLIT_CYCLE: WorkoutType[] = ['pull', 'legs', 'push', 'pull', 'legs']
 
 function getSuggestedDay(): WorkoutType {
@@ -26,10 +28,13 @@ interface WorkoutViewProps {
 export function WorkoutView({ onPR }: WorkoutViewProps) {
   const [selectedDay, setSelectedDay] = useState<WorkoutType>(getSuggestedDay)
   const [infoExercise, setInfoExercise] = useState<Exercise | null>(null)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
 
   const { getSetsForExercise, addSet, deleteSet } = useWorkoutLogs(selectedDay)
 
   const exercises = WORKOUT_EXERCISES[selectedDay]
+  const exerciseNames = useMemo(() => exercises.map((e) => e.name), [exercises])
+  const { byExercise: lastByExercise } = useWorkoutLastSessions(exerciseNames)
 
   const now = new Date()
   const dateStr = `${DAYS_OF_WEEK[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
@@ -37,7 +42,11 @@ export function WorkoutView({ onPR }: WorkoutViewProps) {
   const handleAddSet = useCallback(
     async (exercise: Exercise, input: SetInput, setNumber: number) => {
       const result = await addSet(exercise.name, input, setNumber)
-      if (result?.isPR) {
+      if (result && 'error' in result) {
+        setToastMessage(result.error ?? 'Could not save set')
+        return
+      }
+      if (result && 'isPR' in result && result.isPR) {
         onPR?.(exercise.name, input.weight)
       }
     },
@@ -49,9 +58,20 @@ export function WorkoutView({ onPR }: WorkoutViewProps) {
     0,
   )
 
+  const sessionStats = useMemo(() => {
+    const items = exercises.map((ex) => ({
+      name: ex.name,
+      sets: getSetsForExercise(ex.name),
+    }))
+    return countWorkoutDeltas(items, lastByExercise)
+  }, [exercises, lastByExercise, getSetsForExercise])
+
+  const hasLoggedToday = sessionStats.up + sessionStats.down + sessionStats.flat > 0
+
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
-      {/* Header */}
+      <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+
       <div className="px-4 pt-5 pb-2 flex-shrink-0">
         <div className="flex items-start justify-between">
           <div>
@@ -73,39 +93,50 @@ export function WorkoutView({ onPR }: WorkoutViewProps) {
         </div>
       </div>
 
-      {/* Day selector */}
       <DaySelector selected={selectedDay} onChange={setSelectedDay} />
 
-      {/* Workout label */}
-      <div className="px-4 pb-3 flex-shrink-0">
+      <div className="px-4 pb-3 flex-shrink-0 space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-xs font-display font-semibold tracking-[0.12em] uppercase text-secondary">
             {selectedDay.charAt(0).toUpperCase() + selectedDay.slice(1)} Day
           </span>
           <span className="text-2xs text-muted">·</span>
-          <span className="text-xs text-muted font-body">
-            {exercises.length} exercises
-          </span>
+          <span className="text-xs text-muted font-body">{exercises.length} exercises</span>
         </div>
+
+        {hasLoggedToday && (
+          <div className="rounded-xl bg-surface border border-border px-3 py-2.5 flex flex-wrap gap-x-4 gap-y-1 text-2xs font-display">
+            {sessionStats.up > 0 && (
+              <span className="text-accent font-semibold">{sessionStats.up} improved</span>
+            )}
+            {sessionStats.flat > 0 && (
+              <span className="text-secondary">{sessionStats.flat} matched</span>
+            )}
+            {sessionStats.down > 0 && (
+              <span className="text-muted">{sessionStats.down} below last</span>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Exercise list */}
       <div className="flex-1 overflow-y-auto">
         <div className="bg-surface rounded-xl mx-3 mb-4 overflow-hidden border border-border">
-          {exercises.map((exercise, idx) => (
-            <ExerciseCard
-              key={`${selectedDay}-${exercise.id}`}
-              exercise={exercise}
-              sets={getSetsForExercise(exercise.name)}
-              onAddSet={(input, setNumber) => handleAddSet(exercise, input, setNumber)}
-              onDeleteSet={deleteSet}
-              onInfoTap={setInfoExercise}
-              isLast={idx === exercises.length - 1}
-            />
-          ))}
+          {exercises.map((exercise, idx) => {
+            const last = lastByExercise.get(exercise.name) ?? null
+            return (
+              <ExerciseCard
+                key={`${selectedDay}-${exercise.id}`}
+                exercise={exercise}
+                sets={getSetsForExercise(exercise.name)}
+                lastSession={last}
+                onAddSet={(input, setNumber) => handleAddSet(exercise, input, setNumber)}
+                onDeleteSet={deleteSet}
+                onInfoTap={setInfoExercise}
+                isLast={idx === exercises.length - 1}
+              />
+            )
+          })}
         </div>
-
-        {/* Bottom padding for nav bar */}
         <div className="h-6 pb-safe" />
       </div>
 

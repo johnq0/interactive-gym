@@ -3,14 +3,15 @@ import { motion, AnimatePresence } from 'framer-motion'
 import type { Exercise } from '../types'
 import { FormAnimation } from './FormAnimation'
 import { getExercisePose, usesPlaceholderPose } from '../data/exercisePoses'
+import { getMachineImageFilename, getMachineInfo } from '../data/machineInfo'
 import { PigMascot } from './PigMascot'
-import { getMachineInfo } from '../data/machineInfo'
 
-// ── Planet Fitness Section ─────────────────────────────────────────────────
+// ── Planet Fitness machine finder ────────────────────────────────────────────
 
 function PlanetFitnessSection({ exercise }: { exercise: Exercise }) {
   const info = getMachineInfo(exercise.id)
   const [imgError, setImgError] = useState(false)
+  const filename = getMachineImageFilename(exercise.id)
 
   useEffect(() => {
     setImgError(false)
@@ -21,7 +22,6 @@ function PlanetFitnessSection({ exercise }: { exercise: Exercise }) {
 
   return (
     <div className="px-5 pt-5">
-      {/* Status pill */}
       <div className="flex items-center gap-2 mb-3">
         <span
           className={`w-2 h-2 rounded-full flex-shrink-0 ${notAvailable ? 'bg-danger' : 'bg-accent'}`}
@@ -41,7 +41,6 @@ function PlanetFitnessSection({ exercise }: { exercise: Exercise }) {
         }`}
         style={{ background: notAvailable ? 'rgba(239,68,68,0.06)' : 'rgba(255,255,255,0.04)' }}
       >
-        {/* Machine name */}
         <div className="px-4 pt-4 pb-3">
           <p className="text-2xs font-display uppercase tracking-[0.14em] text-secondary mb-1">
             {notAvailable ? 'Substitute with' : 'Look for this machine'}
@@ -56,26 +55,29 @@ function PlanetFitnessSection({ exercise }: { exercise: Exercise }) {
           )}
         </div>
 
-        {/* Machine photo */}
-        {info?.imageUrl && !imgError && (
-          <div className="w-full overflow-hidden" style={{ maxHeight: 220 }}>
+        {info?.imageUrl && !imgError ? (
+          <div className="w-full overflow-hidden bg-black/20" style={{ maxHeight: 220 }}>
             <img
               src={info.imageUrl}
               alt={info.machineName}
-              className="w-full object-cover object-center"
-              style={{ maxHeight: 220 }}
+              className="w-full h-full object-cover object-center"
+              style={{ maxHeight: 220, minHeight: 160 }}
               onError={() => setImgError(true)}
             />
           </div>
-        )}
-
-        {/* No image fallback */}
-        {(!info?.imageUrl || imgError) && (
+        ) : (
           <div
-            className="mx-4 mb-4 rounded-lg flex items-center justify-center"
-            style={{ height: 80, background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.1)' }}
+            className="mx-4 mb-4 rounded-xl flex flex-col items-center justify-center gap-2 px-4 py-6 text-center"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px dashed rgba(255,255,255,0.12)' }}
           >
-            <p className="text-xs text-muted font-body">No photo available</p>
+            <p className="text-xs text-muted font-body">
+              {filename ? 'Photo not added yet' : 'No photo available'}
+            </p>
+            {filename && (
+              <code className="text-2xs text-secondary bg-surface-3 px-2 py-1 rounded">
+                public/machines/{filename}
+              </code>
+            )}
           </div>
         )}
       </div>
@@ -96,7 +98,6 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
 
   useEffect(() => {
     if (exercise) {
-      // Reset tabs when exercise changes
       setPoseTab('animation')
       setPoseError(false)
     }
@@ -115,7 +116,6 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
     <AnimatePresence>
       {exercise && (
         <>
-          {/* Backdrop */}
           <motion.div
             className="fixed inset-0 bg-black/75 z-40 backdrop-blur-sm"
             initial={{ opacity: 0 }}
@@ -125,24 +125,22 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
             onClick={onClose}
           />
 
-          {/* Sheet */}
-          <motion.div
-            className="fixed bottom-0 left-0 right-0 z-50 max-w-[480px] mx-auto"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          >
-            <div className="bg-surface rounded-t-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-              {/* Drag handle */}
+          <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pointer-events-none md:pl-56">
+            <motion.div
+              key={exercise.id}
+              className="w-full max-w-[480px] md:max-w-lg pointer-events-auto"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            >
+              <div className="bg-surface rounded-t-2xl overflow-hidden max-h-[90dvh] flex flex-col">
               <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
                 <div className="w-10 h-1 rounded-full bg-surface-3" />
               </div>
 
-              {/* Scrollable content */}
               <div className="overflow-y-auto">
-                {/* Header */}
-                <div className="px-5 pt-3 pb-5 border-b border-border">
+                <div className="px-5 pt-3 pb-4 border-b border-border">
                   <p className="text-2xs font-display tracking-[0.15em] uppercase text-secondary mb-1">
                     {exercise.muscleGroup}
                   </p>
@@ -151,9 +149,8 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   </h2>
                 </div>
 
-                {/* Visual section — toggle between form animation and pig pose */}
+                {/* Form animation ↔ pig pose */}
                 <div className="bg-base/50">
-                  {/* Tab toggle */}
                   <div className="flex border-b border-border">
                     {(['animation', 'pose'] as const).map((tab) => (
                       <button
@@ -171,7 +168,6 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                     ))}
                   </div>
 
-                  {/* Content */}
                   <div className="flex justify-center items-center py-6 px-8 min-h-[180px]">
                     {poseTab === 'animation' ? (
                       <div
@@ -197,7 +193,16 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                         ) : (
                           <div className="flex flex-col items-center gap-2 text-center">
                             <div className="w-10 h-10 rounded-full border-2 border-dashed border-muted flex items-center justify-center">
-                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="text-muted">
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                className="text-muted"
+                              >
                                 <rect x="2" y="2" width="12" height="12" rx="2" />
                                 <path d="M2 10l3-3 2 2 3-4 4 5" />
                               </svg>
@@ -205,7 +210,8 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                             <p className="text-xs text-muted font-body leading-snug">
                               Pose image missing or failed to load.
                               <br />
-                              Drop your file at<br />
+                              Drop your file at
+                              <br />
                               <code className="text-2xs text-secondary bg-surface-3 px-1 py-0.5 rounded">
                                 /public/poses/{exercise.id}.png
                               </code>
@@ -217,11 +223,9 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   </div>
                 </div>
 
-                {/* Planet Fitness machine finder */}
                 <PlanetFitnessSection exercise={exercise} />
 
-                {/* Instructions */}
-                <div className="px-5 pt-5 pb-4">
+                <div className="px-5 pt-2 pb-4">
                   <p className="text-2xs font-display font-semibold tracking-[0.15em] uppercase text-secondary mb-3">
                     How to do it
                   </p>
@@ -237,7 +241,6 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   </ol>
                 </div>
 
-                {/* Form cues */}
                 <div className="px-5 pb-6 pt-2">
                   <p className="text-2xs font-display font-semibold tracking-[0.15em] uppercase text-secondary mb-3">
                     Key cues
@@ -252,11 +255,11 @@ export function InfoModal({ exercise, onClose }: InfoModalProps) {
                   </div>
                 </div>
 
-                {/* Safe area bottom */}
                 <div className="pb-safe" />
               </div>
-            </div>
-          </motion.div>
+              </div>
+            </motion.div>
+          </div>
         </>
       )}
     </AnimatePresence>

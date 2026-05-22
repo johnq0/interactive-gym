@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { SetLog, SetInput } from '../types'
 
@@ -7,6 +7,8 @@ interface SetLoggerProps {
   sets: SetLog[]
   onAddSet: (input: SetInput, setNumber: number) => Promise<void>
   onDeleteSet: (id: string) => void
+  defaultWeight?: number | null
+  defaultReps?: number
 }
 
 function NumberStepper({
@@ -81,14 +83,30 @@ function NumberStepper({
   )
 }
 
-export function SetLogger({ exerciseName, sets, onAddSet, onDeleteSet }: SetLoggerProps) {
+export function SetLogger({
+  exerciseName,
+  sets,
+  onAddSet,
+  onDeleteSet,
+  defaultWeight,
+  defaultReps = 10,
+}: SetLoggerProps) {
   const lastSet = sets[sets.length - 1]
-  const [weight, setWeight] = useState<number | ''>(
-    lastSet?.weight != null ? lastSet.weight : '',
-  )
-  const [reps, setReps] = useState<number | ''>(lastSet?.reps ?? 10)
+  const [weight, setWeight] = useState<number | ''>(() => {
+    if (lastSet?.weight != null) return lastSet.weight
+    if (defaultWeight != null) return defaultWeight
+    return ''
+  })
+  const [reps, setReps] = useState<number | ''>(() => lastSet?.reps ?? defaultReps)
   const [saving, setSaving] = useState(false)
   const [swipedSetId, setSwipedSetId] = useState<string | null>(null)
+
+  // Pre-fill from last session when opening exercise with no sets today
+  useEffect(() => {
+    if (sets.length > 0) return
+    if (defaultWeight != null) setWeight(defaultWeight)
+    if (defaultReps != null) setReps(defaultReps)
+  }, [exerciseName, defaultWeight, defaultReps, sets.length])
 
   const isBodyweight = weight === '' || weight === 0
 

@@ -1,4 +1,4 @@
-const CACHE = 'lift-v1'
+const CACHE = 'pork-v1'
 
 // Install: cache the app shell
 self.addEventListener('install', (e) => {

@@ -59,7 +59,7 @@ export function DesktopSidebar({ activeView, onChange }: NavigationProps) {
               <rect x="6.5" y="5" width="3" height="6" rx="0.75" />
             </svg>
           </div>
-          <span className="font-display font-black text-lg text-primary tracking-tight">LIFT</span>
+          <span className="font-display font-black text-lg text-primary tracking-tight">PORK</span>
         </div>
         <p className="text-2xs text-muted font-body mt-2">Your workout tracker</p>
       </div>

@@ -1,6 +1,9 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { Exercise, SetLog, SetInput } from '../types'
+import type { LastSessionSummary } from '../hooks/useLastSession'
+import { formatSessionSets, formatShortDate } from '../hooks/useLastSession'
+import { compareWeightDelta } from '../lib/sessionCompare'
 import { SetLogger } from './SetLogger'
 import { ProgressChart } from './ProgressChart'
 import { useExerciseProgress } from '../hooks/useWorkoutLogs'
@@ -8,6 +11,7 @@ import { useExerciseProgress } from '../hooks/useWorkoutLogs'
 interface ExerciseCardProps {
   exercise: Exercise
   sets: SetLog[]
+  lastSession?: LastSessionSummary | null
   onAddSet: (input: SetInput, setNumber: number) => Promise<void>
   onDeleteSet: (id: string) => void
   onInfoTap: (exercise: Exercise) => void
@@ -16,9 +20,17 @@ interface ExerciseCardProps {
 
 type ActiveTab = 'log' | 'progress'
 
+const DELTA_STYLES = {
+  up: 'text-accent',
+  down: 'text-muted',
+  flat: 'text-secondary',
+  none: 'text-muted',
+} as const
+
 export function ExerciseCard({
   exercise,
   sets,
+  lastSession,
   onAddSet,
   onDeleteSet,
   onInfoTap,
@@ -40,7 +52,13 @@ export function ExerciseCard({
 
   const setsToday = sets.length
   const totalVolume = sets.reduce((acc, s) => acc + (s.weight ?? 0) * s.reps, 0)
-  const lastSet = sets[sets.length - 1]
+  const { delta, label: deltaLabel } = compareWeightDelta(sets, lastSession)
+
+  const lastSessionTopSet = lastSession?.sets.reduce<SetLog | null>((best, s) => {
+    if (!best) return s
+    if (s.weight != null && (best.weight ?? 0) < s.weight) return s
+    return best
+  }, null)
 
   return (
     <div
@@ -48,7 +66,6 @@ export function ExerciseCard({
         expanded ? 'bg-surface/50' : ''
       } transition-colors`}
     >
-      {/* Header row */}
       <div
         className="flex items-center gap-3 px-4 py-4 cursor-pointer select-none active:bg-surface-2 transition-colors"
         onClick={() => setExpanded((e) => !e)}
@@ -57,35 +74,34 @@ export function ExerciseCard({
         onKeyDown={(e) => e.key === 'Enter' && setExpanded((v) => !v)}
         aria-expanded={expanded}
       >
-        {/* Expand indicator */}
         <div
           className={`w-1 self-stretch rounded-full flex-shrink-0 transition-colors ${
             setsToday > 0 ? 'bg-accent' : 'bg-surface-3'
           }`}
         />
 
-        {/* Name + meta */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-display font-semibold text-primary leading-tight truncate">
-              {exercise.name}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-2xs text-muted font-body">{exercise.muscleGroup}</span>
+          <h3 className="text-sm font-display font-semibold text-primary leading-tight truncate">
+            {exercise.name}
+          </h3>
+          <div className="flex flex-col gap-0.5 mt-0.5">
+            {lastSession && setsToday === 0 && (
+              <span className="text-2xs text-muted font-body truncate">
+                Last ({formatShortDate(lastSession.date)}): {formatSessionSets(lastSession)}
+              </span>
+            )}
             {setsToday > 0 && (
-              <>
-                <span className="w-0.5 h-0.5 rounded-full bg-muted flex-shrink-0" />
-                <span className="text-2xs text-accent font-display font-semibold">
-                  {setsToday} set{setsToday !== 1 ? 's' : ''}
-                  {totalVolume > 0 && ` · ${totalVolume.toFixed(0)} lb`}
-                </span>
-              </>
+              <span className="text-2xs text-accent font-display font-semibold">
+                {setsToday} set{setsToday !== 1 ? 's' : ''}
+                {totalVolume > 0 && ` · ${totalVolume.toFixed(0)} lb`}
+                {deltaLabel && (
+                  <span className={`ml-1.5 ${DELTA_STYLES[delta]}`}>· {deltaLabel}</span>
+                )}
+              </span>
             )}
           </div>
         </div>
 
-        {/* Info button */}
         <button
           type="button"
           onClick={(e) => {
@@ -95,21 +111,12 @@ export function ExerciseCard({
           className="w-10 h-10 rounded-full border border-border-strong flex items-center justify-center text-secondary hover:text-primary hover:border-accent/40 active:bg-surface-3 transition-colors flex-shrink-0"
           aria-label={`How to do ${exercise.name}`}
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 14 14"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <circle cx="7" cy="7" r="6" />
             <path d="M7 6.5V10M7 4.5v.5" strokeWidth="2" />
           </svg>
         </button>
 
-        {/* Chevron */}
         <motion.div
           animate={{ rotate: expanded ? 180 : 0 }}
           transition={{ duration: 0.2 }}
@@ -121,7 +128,6 @@ export function ExerciseCard({
         </motion.div>
       </div>
 
-      {/* Expanded content */}
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
@@ -132,17 +138,17 @@ export function ExerciseCard({
             style={{ overflow: 'hidden' }}
           >
             <div className="px-4 pb-4">
-              {/* Last session note */}
-              {lastSet && (
-                <div className="mb-3 flex items-center gap-2">
-                  <span className="text-2xs text-muted font-body">Last logged:</span>
-                  <span className="text-2xs font-display font-semibold text-secondary">
-                    {lastSet.weight != null ? `${lastSet.weight} lb` : 'BW'} × {lastSet.reps} reps
-                  </span>
+              {lastSession && (
+                <div className="mb-3 rounded-lg bg-surface-3/80 border border-border px-3 py-2">
+                  <p className="text-2xs text-muted font-display uppercase tracking-wide mb-0.5">
+                    Previous session · {formatShortDate(lastSession.date)}
+                  </p>
+                  <p className="text-xs font-display font-semibold text-secondary">
+                    {formatSessionSets(lastSession)}
+                  </p>
                 </div>
               )}
 
-              {/* Tab switcher */}
               <div className="flex rounded-lg bg-surface-3 p-0.5 mb-3">
                 {(['log', 'progress'] as ActiveTab[]).map((tab) => (
                   <button
@@ -160,20 +166,19 @@ export function ExerciseCard({
                 ))}
               </div>
 
-              {/* Log tab */}
               {activeTab === 'log' && (
                 <SetLogger
                   exerciseName={exercise.name}
                   sets={sets}
                   onAddSet={handleAddSet}
                   onDeleteSet={onDeleteSet}
+                  defaultWeight={lastSessionTopSet?.weight ?? null}
+                  defaultReps={lastSessionTopSet?.reps ?? 10}
                 />
               )}
 
-              {/* Progress tab */}
               {activeTab === 'progress' && (
                 <div className="pt-1">
-                  {/* Metric selector */}
                   <div className="flex gap-2 mb-4">
                     {(['weight', 'reps', 'volume'] as const).map((m) => (
                       <button
